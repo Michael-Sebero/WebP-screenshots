@@ -1,0 +1,1 @@
+webpscreenshots.failure=Couldn't save the screenshot as WebP (%s), saved it as PNG instead: %s

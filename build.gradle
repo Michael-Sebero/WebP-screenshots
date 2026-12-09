@@ -1,0 +1,59 @@
+plugins {
+    id "com.gtnewhorizons.retrofuturagradle" version "2.0.2"
+}
+
+// archivesBaseName was removed in Gradle 9.0 -> set it via the base extension instead
+base.archivesName = "${project.mod_id}-${project.mod_version}"
+
+// sourceCompatibility/targetCompatibility as bare project properties routed through
+// JavaPluginConvention, which was also removed in Gradle 9.0 -> use the java{} extension
+java {
+    sourceCompatibility = '1.8'
+    targetCompatibility = '1.8'
+}
+
+minecraft {
+    mcVersion.set(project.minecraft_version)
+    // forge_mappings in gradle.properties is "<channel>_<version>" (e.g. stable_39) -
+    // RFG wants the two halves set separately.
+    mcpMappingChannel.set(project.forge_mappings.tokenize('_')[0])
+    mcpMappingVersion.set(project.forge_mappings.tokenize('_')[1])
+    username.set("Developer")
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Drop any local jars you need into libs/ and they'll be picked up automatically.
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+}
+
+jar {
+    from sourceSets.main.output
+
+    rename '(.+_at.cfg)', 'META-INF/$1'
+}
+
+processResources {
+    // this will ensure that this task is redone when the versions change.
+    inputs.property "version", project.mod_version
+    inputs.property "mcversion", project.minecraft_version
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    filesMatching("mcmod.info") { fcd ->
+        fcd.expand(
+                'mod_id': project.mod_id,
+                'mod_name': project.mod_name,
+                'mod_version': project.mod_version,
+                'mod_description': project.mod_description,
+                'minecraft_version': project.minecraft_version
+        )
+    }
+
+    // copy everything else, thats not the mcmod.info
+    from(sourceSets.main.resources.srcDirs) {
+        exclude "mcmod.info"
+    }
+}
